@@ -1,3 +1,5 @@
+from django.db.models import F, Window
+from django.db.models.functions import RowNumber
 from rest_framework import viewsets
 
 from .models import Unit
@@ -5,23 +7,29 @@ from .serializers import UnitSerializer
 
 
 class UnitViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Unit.objects.prefetch_related("images")
     serializer_class = UnitSerializer
 
-    # الفلترة بقيمة مطابقة: ?category=villa&floor=1&rooms=3
     filterset_fields = [
+        "name",
         "listing_type",
-        "code",
-        "category",
         "finishing",
         "floor",
         "rooms",
+        "bathrooms",
         "city",
         "district",
     ]
+    search_fields = ["code", "name", "city", "district"]
+    ordering_fields = ["price", "area", "rooms", "created_at", "serial_number"]
 
-    # البحث النصي: ?search=التجمع أو بكود الوحدة
-    search_fields = ["code", "name", "city", "district", "address"]
-
-    # الترتيب: ?ordering=price أو ?ordering=-price أو ?ordering=rooms
-    ordering_fields = ["price", "area", "rooms", "created_at"]
+    def get_queryset(self):
+        return (
+            Unit.objects.prefetch_related("images")
+            .annotate(
+                serial_number=Window(
+                    expression=RowNumber(),
+                    order_by=[F("created_at").asc(), F("id").asc()],
+                )
+            )
+            .order_by("-created_at")  # عرض الأحدث أولاً في الموقع مع احتفاظ كل وحدة برقمها التسلسلي
+        )

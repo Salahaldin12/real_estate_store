@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'units/style.css' %}?v=8">
+    <link rel="stylesheet" href="{% static 'units/style.css' %}?v=10">
 </head>
 <body class="page-index">
     <a class="skip-link" href="#results">انتقل إلى النتائج</a>
@@ -15,7 +15,7 @@
     <header class="hero">
         <div class="wrap hero-inner">
             <div class="brand">
-                <img src="media/ssd.jpeg" alt="وحدات" class="brand-logo">
+                <img src="/media/ssd.jpeg" alt="وحدات" class="brand-logo">
             </div>
 
             <div class="hero-copy">
@@ -48,13 +48,39 @@
                     <input type="text" id="unit-code" name="code" placeholder="مثال: U-104" autocomplete="off">
                 </div>
 
+                <!-- فلتر نوع الوحدة مطابق لـ UnitType choices -->
+                <div class="field">
+                    <label for="unit-type">نوع الوحدة</label>
+                    <select id="unit-type" name="name">
+                        <option value="">الكل</option>
+                        <option value="apartment">Apartment</option>
+                        <option value="studio">Studio</option>
+                        <option value="duplex">Duplex</option>
+                        <option value="town_house">Town House</option>
+                        <option value="twin_house">Twin House</option>
+                        <option value="standalone">Standalone</option>
+                    </select>
+                </div>
+
+                <!-- فلتر التشطيب مطابق لـ FinishingType choices -->
+                <div class="field">
+                    <label for="unit-finishing">التشطيب</label>
+                    <select id="unit-finishing" name="finishing">
+                        <option value="">الكل</option>
+                        <option value="core_and_shell">Core &amp; Shell</option>
+                        <option value="semi_finished">Semi Finished</option>
+                        <option value="fully_finished">Fully Finished</option>
+                        <option value="furnished">Furnished</option>
+                    </select>
+                </div>
+
                 <div class="field field-location">
                     <label for="location">المكان</label>
-                    <input type="text" id="location" name="location" placeholder="مدينة أو حي أو عنوان" autocomplete="off">
+                    <input type="text" id="location" name="location" placeholder="مدينة أو حي" autocomplete="off">
                 </div>
 
                 <fieldset class="field">
-                    <legend>السعر بالجنيه</legend>
+                    <legend>السعر</legend>
                     <div class="range">
                         <input type="number" name="min_price" min="0" inputmode="numeric" placeholder="من" aria-label="السعر من">
                         <input type="number" name="max_price" min="0" inputmode="numeric" placeholder="إلى" aria-label="السعر إلى">
@@ -75,6 +101,7 @@
                     <label for="ordering">الترتيب</label>
                     <select id="ordering" name="ordering">
                         <option value="-created_at">الأحدث</option>
+                        <option value="serial_number">الترتيب التسلسلي (1 - ...)</option>
                         <option value="price">السعر: الأقل أولًا</option>
                         <option value="-price">السعر: الأعلى أولًا</option>
                         <option value="area">المساحة: الأصغر أولًا</option>
@@ -98,7 +125,7 @@
         </div>
     </footer>
 
-    <script src="{% static 'units/common.js' %}?v=8"></script>
-    <script src="{% static 'units/app.js' %}?v=8"></script>
+    <script src="{% static 'units/common.js' %}?v=10"></script>
+    <script src="{% static 'units/app.js' %}?v=10"></script>
 </body>
 </html>

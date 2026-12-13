@@ -22,6 +22,21 @@
         return nf.format(Number(value));
     }
 
+    function unitTypeLabel(unit) {
+        if (!unit) return "";
+        return unit.name_display || unit.name || "";
+    }
+
+    function unitFinishingLabel(unit) {
+        if (!unit) return "";
+        return unit.finishing_display || unit.finishing || "";
+    }
+
+    function unitSerial(unit) {
+        if (!unit) return "";
+        return unit.serial_number != null ? unit.serial_number : unit.id;
+    }
+
     // 0 -> "الدور الأرضي"، 3 -> "الدور الثالث"، 14 -> "الدور ١٤"
     function floorLabel(floor) {
         var n = Number(floor);
@@ -37,6 +52,11 @@
         if (n >= 3 && n <= 10) return num(n) + " غرف";
         return num(n) + " غرفة";
     }
+    function formatPrice(unit) {
+        if (!unit || unit.price == null) return "";
+        var formatted = num(unit.price);
+        return unit.is_usd ? formatted + " $" : formatted + " جنيه";
+    }
 
     function bathsLabel(baths) {
         var n = Number(baths);
@@ -51,17 +71,17 @@
         return "/unit/" + id + "/";
     }
 
-    // رابط الواتساب: رسالة جاهزة فيها اسم الوحدة وكودها ورقمها ورابط صفحتها
+    // رابط الواتساب: رسالة جاهزة فيها نوع الوحدة وكودها ورقمها التسلسلي ورابط صفحتها
     function whatsappLink(unit) {
         var pageUrl = window.location.origin + unitPath(unit.id);
         var lines = [
             "مرحبًا، أرغب في الاستفسار عن هذه الوحدة:",
-            unit.name
+            unitTypeLabel(unit)
         ];
         if (unit.code) {
             lines.push("كود الوحدة: " + unit.code);
         }
-        lines.push("رقم الوحدة: " + unit.id);
+        lines.push("رقم الوحدة: #" + unitSerial(unit));
         lines.push("رابط الوحدة: " + pageUrl);
         return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
     }
@@ -107,16 +127,19 @@
     }
 
     function formatUnitShareText(unit, pageUrl) {
-        var unitName = unit.name || unit.title || "وحدة عقارية";
+        var unitName = unitTypeLabel(unit) || unit.title || "وحدة عقارية";
+        var listingLabel = unit.listing_type_display || unit.category_label || "";
+        var finishingName = unitFinishingLabel(unit);
         var lines = [
             "🏠 *" + unitName + "*",
             unit.code ? "🔖 كود الوحدة: *" + unit.code + "*" : "",
-            unit.category_label || unit.category ? "📌 النوع: " + (unit.category_label || unit.category) : "",
+            listingLabel ? "📌 العرض: " + listingLabel : "",
             unit.price_formatted || unit.price ? "💰 السعر: *" + (unit.price_formatted || unit.price) + "*" : "",
             unit.rooms ? "🛏️ الغرف: " + (roomsLabel(unit.rooms) || unit.rooms) : "",
             unit.bathrooms ? "🚿 الحمامات: " + (bathsLabel(unit.bathrooms) || unit.bathrooms) : "",
             unit.area ? "📐 المساحة: " + unit.area : "",
             unit.floor !== undefined && unit.floor !== null && unit.floor !== "" ? "🏢 " + floorLabel(unit.floor) : "",
+            finishingName ? "🎨 التشطيب: " + finishingName : "",
             unit.location || unit.city ? "📍 الموقع: " + (unit.location || unit.city) : "",
             pageUrl ? "🔗 تفاصيل الوحدة: " + pageUrl : ""
         ].filter(Boolean);
@@ -147,20 +170,20 @@
         var targetUrl = pageUrl || window.location.href;
         var text = formatUnitShareText(unit, targetUrl);
         var imageUrl = unit.image_url || unit.image || (Array.isArray(unit.images) ? unit.images[0] : "");
-        var imageFile = await fetchUnitImageFile(imageUrl, unit.code || unit.name || unit.title || "unit");
+        var imageFile = await fetchUnitImageFile(imageUrl, unit.code || unitTypeLabel(unit) || unit.title || "unit");
 
         if (navigator.share) {
             try {
                 if (imageFile && (!navigator.canShare || navigator.canShare({ files: [imageFile] }))) {
                     await navigator.share({
-                        title: unit.name || unit.title || "تفاصيل الوحدة",
+                        title: unitTypeLabel(unit) || unit.title || "تفاصيل الوحدة",
                         text: text,
                         files: [imageFile]
                     });
                     return;
                 }
                 await navigator.share({
-                    title: unit.name || unit.title || "تفاصيل الوحدة",
+                    title: unitTypeLabel(unit) || unit.title || "تفاصيل الوحدة",
                     text: text,
                     url: targetUrl
                 });
@@ -192,6 +215,10 @@
     global.Units = {
         esc: esc,
         num: num,
+        formatPrice: formatPrice,
+        unitTypeLabel: unitTypeLabel,
+        unitFinishingLabel: unitFinishingLabel,
+        unitSerial: unitSerial,
         floorLabel: floorLabel,
         roomsLabel: roomsLabel,
         bathsLabel: bathsLabel,

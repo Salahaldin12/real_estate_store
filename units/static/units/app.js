@@ -37,6 +37,18 @@
         return nf.format(Number(value));
     }
 
+    function unitTypeLabel(unit) {
+        return unit.name_display || unit.name || "";
+    }
+
+    function unitFinishingLabel(unit) {
+        return unit.finishing_display || unit.finishing || "";
+    }
+
+    function unitSerial(unit) {
+        return unit.serial_number != null ? unit.serial_number : unit.id;
+    }
+
     function syncListingTabsUI() {
         if (!modeTabsEl) return;
         modeTabsEl.setAttribute("data-active", selectedListingType || "all");
@@ -140,9 +152,9 @@
         var pageUrl = window.location.origin + "/unit/" + unit.id + "/";
         var codeLine = unit.code ? "كود الوحدة: " + unit.code + "\n" : "";
         var text = "مرحبًا، أرغب في الاستفسار عن هذه الوحدة:\n" +
-            unit.name + "\n" +
+            unitTypeLabel(unit) + "\n" +
             codeLine +
-            "رقم الوحدة: " + unit.id + "\n" +
+            "رقم الوحدة: #" + unitSerial(unit) + "\n" +
             "رابط الوحدة: " + pageUrl;
         return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
     }
@@ -178,12 +190,15 @@
 
     function card(unit) {
         var isRent = unit.listing_type === "rent";
+        var typeName = unitTypeLabel(unit);
+        var finishingName = unitFinishingLabel(unit);
+        var serial = unitSerial(unit);
         var place = [unit.district, unit.city].filter(Boolean).join("، ");
         var roomsText = roomsLabel(unit.rooms);
         var bathsText = bathsLabel(unit.bathrooms);
 
         var visual = unit.main_image
-            ? '<img class="photo" src="' + esc(unit.main_image) + '" alt="' + esc(unit.name) + '" loading="lazy">'
+            ? '<img class="photo" src="' + esc(unit.main_image) + '" alt="' + esc(typeName) + '" loading="lazy">'
             : '<div class="elevation">' + elevation(unit.floor) + '</div>';
 
         return '' +
@@ -196,20 +211,20 @@
                 '</div>' +
                 '<div class="card-body">' +
                     '<div class="card-meta">' +
-                        '<span class="card-type">' + esc(unit.category) + '</span>' +
+                        '<span class="card-type">#' + esc(serial) + '</span>' +
                         (unit.code ? '<span class="card-code">كود: ' + esc(unit.code) + '</span>' : '') +
                     '</div>' +
-                    '<h3><a class="card-link" href="/unit/' + unit.id + '/">' + esc(unit.name) + '</a></h3>' +
+                    '<h3><a class="card-link" href="/unit/' + unit.id + '/">' + esc(typeName) + '</a></h3>' +
                     '<p class="place">' + ICON_PIN + '<span>' + esc(place) + '</span></p>' +
                     '<ul class="specs">' +
                         (roomsText ? '<li>' + ICON_ROOM + esc(roomsText) + '</li>' : '') +
                         (bathsText ? '<li>' + ICON_BATH + esc(bathsText) + '</li>' : '') +
                         '<li>' + ICON_AREA + num(unit.area) + ' م²</li>' +
                         '<li>' + ICON_FLOOR + esc(floorLabel(unit.floor)) + '</li>' +
-                        (unit.finishing ? '<li>' + ICON_FINISH + esc(unit.finishing) + '</li>' : '') +
+                        (finishingName ? '<li>' + ICON_FINISH + esc(finishingName) + '</li>' : '') +
                     '</ul>' +
-                    '<p class="price">' + num(unit.price) + ' جنيه' +
-                        (isRent ? '<small>/ شهريًا</small>' : '') +
+                    '<p class="price">' + esc(window.Units.formatPrice(unit)) +
+                    (isRent ? '<small>/ شهريًا</small>' : '') +
                     '</p>' +
                     '<a class="wa-btn" href="' + esc(whatsappLink(unit)) + '" target="_blank" rel="noopener noreferrer">' +
                         ICON_CHAT + 'تواصل عبر واتساب' +
@@ -359,6 +374,7 @@
             var rawUnit = unitsById[String(unitId)];
             if (!rawUnit || !window.Units || typeof window.Units.shareUnitToWhatsApp !== "function") return;
 
+            var typeName = unitTypeLabel(rawUnit);
             var place = [rawUnit.district, rawUnit.city].filter(Boolean).join("، ");
             var absImage = rawUnit.main_image
                 ? new URL(rawUnit.main_image, window.location.origin).href
@@ -366,14 +382,14 @@
             var detailUrl = new URL("/unit/" + rawUnit.id + "/", window.location.origin).href;
 
             var sharePayload = {
-                name: rawUnit.name,
-                title: rawUnit.name,
+                name: typeName,
+                title: typeName,
                 code: rawUnit.code,
-                category: rawUnit.category,
+                category: typeName,
                 category_label: rawUnit.listing_type_display,
-                price: rawUnit.price
-                    ? num(rawUnit.price) + " جنيه" + (rawUnit.listing_type === "rent" ? " / شهريًا" : "")
-                    : "",
+                price: rawUnit.price != null
+    ? window.Units.formatPrice(rawUnit) + (rawUnit.listing_type === "rent" ? " / شهريًا" : "")
+    : "",
                 rooms: rawUnit.rooms,
                 bathrooms: rawUnit.bathrooms,
                 area: rawUnit.area ? num(rawUnit.area) + " م²" : "",

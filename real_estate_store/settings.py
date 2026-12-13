@@ -31,6 +31,8 @@ ALLOWED_HOSTS = ['*']
 # Application definition
 
 INSTALLED_APPS = [
+    "unfold",  # <-- يجب أن يكون في البداية قبل django.contrib.admin
+    "unfold.contrib.filters",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -141,3 +143,31 @@ STATIC_URL = '/static/'
 # Media files (Uploaded images)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+
+UNFOLD = {
+    "SITE_TITLE": "إدارة وحدات",
+    "SITE_HEADER": "لوحة تحكم وحدات العقارية",
+    "SITE_SYMBOL": "apartment",  # أيقونة من Google Material Symbols
+    "SITE_ICON": {
+        "light": lambda request: "/media/ssd.jpeg",  # شعارك في الوضع الفاتح
+        "dark": lambda request: "/media/ssd.jpeg",   # شعارك في الوضع الليلي
+    },
+    "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": True,
+    "COLORS": {
+        "primary": {
+            "50": "239 246 255",
+            "100": "219 234 254",
+            "200": "191 219 254",
+            "300": "147 197 253",
+            "400": "96 165 250",
+            "500": "59 130 246",
+            "600": "13 43 69",   # لون أزرق داكن متناسق مع هوية موقعك
+            "700": "10 34 55",
+            "800": "8 26 42",
+            "900": "5 18 30",
+            "950": "3 10 18",
+        },
+    },
+}

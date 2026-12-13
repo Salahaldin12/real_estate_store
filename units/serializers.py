@@ -1,5 +1,4 @@
 from rest_framework import serializers
-
 from .models import Unit, UnitImage
 
 
@@ -10,10 +9,10 @@ class UnitImageSerializer(serializers.ModelSerializer):
 
 
 class UnitSerializer(serializers.ModelSerializer):
-    # نص عربي مقروء لنوع العرض ("للبيع" / "للإيجار")
+    name_display = serializers.CharField(source="get_name_display", read_only=True)
     listing_type_display = serializers.CharField(source="get_listing_type_display", read_only=True)
+    finishing_display = serializers.CharField(source="get_finishing_display", read_only=True)
 
-    # كل صور الوحدة + الصورة الرئيسية (أول صورة)
     images = UnitImageSerializer(many=True, read_only=True)
     main_image = serializers.SerializerMethodField()
 
@@ -23,18 +22,19 @@ class UnitSerializer(serializers.ModelSerializer):
             "id",
             "code",
             "name",
+            "name_display",
             "listing_type",
             "listing_type_display",
-            "category",
             "finishing",
+            "finishing_display",
             "floor",
             "rooms",
             "bathrooms",
             "area",
             "price",
+            "is_usd",
             "city",
             "district",
-            "address",
             "main_image",
             "images",
             "created_at",
