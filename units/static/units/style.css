@@ -931,3 +931,192 @@ html:not([dir="rtl"]) .mode-tabs[data-active="rent"] .mode-thumb {
         height: 38px;
     }
 }
+
+
+
+/* ---------- شارة نوع الإيجار في الكروت وصفحة التفاصيل ---------- */
+.badge-rent-type {
+    background: rgba(13, 43, 69, 0.88);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(6px);
+    font-weight: 500;
+}
+
+.card-rent-type {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(245, 165, 36, 0.14);
+    color: #b45309;
+    border: 1px solid rgba(245, 165, 36, 0.32);
+    line-height: 1.4;
+}
+
+.tag-rent-type {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-start: 8px;
+    background: rgba(245, 165, 36, 0.14);
+    color: #b45309;
+    border: 1px solid rgba(245, 165, 36, 0.35);
+    font-weight: 600;
+}
+
+/* ---------- قسم وصف الوحدة في صفحة التفاصيل فقط ---------- */
+.unit-description {
+    margin-top: 20px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.unit-description h2 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.4;
+}
+
+.unit-description p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: #334155;
+    word-break: break-word;
+}
+
+
+/* ---------- قائمة منسدلة مخصّصة (Custom Select UI) ---------- */
+.native-select-hidden {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 1px;
+    height: 1px;
+}
+
+.custom-select-field {
+    position: relative;
+}
+
+.cs-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.cs-trigger {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    text-align: right;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.cs-trigger:hover {
+    border-color: #94a3b8;
+    background: #f8fafc;
+}
+
+.cs-trigger:focus-visible,
+.cs-wrap.is-open .cs-trigger {
+    outline: none;
+    border-color: #0d2b45;
+    box-shadow: 0 0 0 3px rgba(13, 43, 69, 0.12);
+}
+
+.cs-wrap.has-value .cs-trigger {
+    border-color: #0d2b45;
+    background: #f0f6fc;
+    font-weight: 600;
+}
+
+.cs-chevron {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    color: #475569;
+    transition: transform 0.2s ease;
+}
+
+.cs-wrap.is-open .cs-chevron {
+    transform: rotate(180deg);
+    color: #0d2b45;
+}
+
+.cs-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    inset-inline: 0;
+    z-index: 60;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.cs-wrap.is-open .cs-menu {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.cs-option {
+    width: 100%;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-align: right;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.cs-option:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.cs-option.is-selected {
+    background: #0d2b45;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.cs-option.is-selected::after {
+    content: "✓";
+    font-size: 0.85rem;
+    font-weight: 700;
+}

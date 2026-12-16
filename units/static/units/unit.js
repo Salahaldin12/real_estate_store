@@ -14,6 +14,20 @@
         return '<div><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>';
     }
 
+    function rentTypeLabel(unit) {
+        if (unit.listing_type !== "rent") return "";
+        return unit.rent_type_display || unit.rent_type || "";
+    }
+
+    function descriptionBlock(unit) {
+        if (!unit.description || !String(unit.description).trim()) return "";
+        var formattedDesc = esc(String(unit.description).trim()).replace(/\r?\n/g, "<br>");
+        return '<section class="unit-description" aria-label="وصف الوحدة">' +
+            '<h2>وصف الوحدة</h2>' +
+            '<p>' + formattedDesc + '</p>' +
+        '</section>';
+    }
+
     function gallery(unit) {
         var images = unit.images || [];
         var typeName = U.unitTypeLabel(unit);
@@ -295,6 +309,7 @@
         var isRent = unit.listing_type === "rent";
         var typeName = U.unitTypeLabel(unit);
         var finishingName = U.unitFinishingLabel(unit);
+        var rentTypeName = rentTypeLabel(unit);
         var serial = U.unitSerial(unit);
         var place = [unit.district, unit.city].filter(Boolean).join("، ");
         var images = unit.images || [];
@@ -306,6 +321,9 @@
             '<aside class="info">' +
                 '<span class="tag ' + (isRent ? "tag-rent" : "tag-sale") + '">' +
                     esc(unit.listing_type_display || (isRent ? "للإيجار" : "للبيع")) + '</span>' +
+                (rentTypeName
+                    ? '<span class="tag tag-rent-type">' + esc(rentTypeName) + '</span>'
+                    : '') +
                 '<h1>' + esc(typeName) + '</h1>' +
                 '<p class="place">' + ICONS.pin + '<span>' + esc(place) + '</span></p>' +
                 '<p class="price price-lg">' + esc(U.formatPrice(unit)) +
@@ -319,6 +337,7 @@
                     fact("كود الوحدة", unit.code) +
                     fact("رقم الوحدة", "#" + num(serial)) +
                     fact("نوع الوحدة", typeName) +
+                    fact("نوع الإيجار", rentTypeName) +
                     fact("عدد الغرف", U.roomsLabel(unit.rooms)) +
                     fact("عدد الحمامات", U.bathsLabel(unit.bathrooms)) +
                     fact("المساحة", num(unit.area) + " م²") +
@@ -327,6 +346,7 @@
                     fact("المدينة", unit.city) +
                     fact("الحي", unit.district) +
                 '</dl>' +
+                descriptionBlock(unit) +
             '</aside>';
 
         var slider = setupSlider(images, typeName);
@@ -345,6 +365,7 @@
                     title: typeName,
                     code: unit.code,
                     listing_type_display: unit.listing_type_display || (isRent ? "للإيجار" : "للبيع"),
+                    rent_type_display: rentTypeName,
                     finishing_display: finishingName,
                     price: unit.price != null
                         ? U.formatPrice(unit) + (isRent ? " / شهريًا" : "")

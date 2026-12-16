@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 
 
@@ -5,6 +6,11 @@ class Unit(models.Model):
     class ListingType(models.TextChoices):
         SALE = "sale", "للبيع"
         RENT = "rent", "للإيجار"
+
+    class RentType(models.TextChoices):
+        ADMINISTRATIVE = "administrative", "إيجار إداري"
+        COMMERCIAL = "commercial", "إيجار تجاري"
+        RESIDENTIAL = "residential", "إيجار سكني"
 
     class UnitType(models.TextChoices):
         APARTMENT = "apartment", "Apartment"
@@ -40,6 +46,14 @@ class Unit(models.Model):
         max_length=10,
         choices=ListingType.choices,
     )
+    rent_type = models.CharField(
+        "نوع الإيجار",
+        max_length=20,
+        choices=RentType.choices,
+        blank=True,
+        default="",
+        help_text="يُحدَّد عند اختيار (للإيجار): إداري، تجاري، أو سكني",
+    )
     finishing = models.CharField(
         "نوع التشطيب",
         max_length=30,
@@ -66,9 +80,16 @@ class Unit(models.Model):
     is_usd = models.BooleanField(
         "عرض السعر بالدولار ($)",
         default=False,
-        help_text="فعّل هذا الخيار ليظهر السعر بالدولار ($) بدلاً من الجنيه في الموقع",)
+        help_text="فعّل هذا الخيار ليظهر السعر بالدولار ($) بدلاً من الجنيه في الموقع",
+    )
     city = models.CharField("المدينة", max_length=100)
     district = models.CharField("الحي / المنطقة", max_length=100)
+    description = models.TextField(
+        "وصف الوحدة",
+        blank=True,
+        default="",
+        help_text="اكتب تفاصيل إضافية ومميزات عن الوحدة",
+    )
 
     created_at = models.DateTimeField("تاريخ الإضافة", auto_now_add=True)
 
@@ -76,6 +97,20 @@ class Unit(models.Model):
         verbose_name = "وحدة"
         verbose_name_plural = "الوحدات"
         ordering = ["-created_at"]
+
+    def clean(self):
+        super().clean()
+        if self.listing_type == self.ListingType.RENT and not self.rent_type:
+            raise ValidationError(
+                {"rent_type": "يجب اختيار نوع الإيجار (إداري، تجاري، أو سكني) عند اختيار للإيجار."}
+            )
+        if self.listing_type != self.ListingType.RENT:
+            self.rent_type = ""
+
+    def save(self, *args, **kwargs):
+        if self.listing_type != self.ListingType.RENT:
+            self.rent_type = ""
+        super().save(*args, **kwargs)
 
     def __str__(self):
         # get_name_display() تعرض الاسم المقروء مثل "Town House" بدلاً من "town_house"

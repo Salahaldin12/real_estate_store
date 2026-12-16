@@ -11,6 +11,7 @@ class UnitImageSerializer(serializers.ModelSerializer):
 class UnitSerializer(serializers.ModelSerializer):
     name_display = serializers.CharField(source="get_name_display", read_only=True)
     listing_type_display = serializers.CharField(source="get_listing_type_display", read_only=True)
+    rent_type_display = serializers.CharField(source="get_rent_type_display", read_only=True)
     finishing_display = serializers.CharField(source="get_finishing_display", read_only=True)
 
     images = UnitImageSerializer(many=True, read_only=True)
@@ -25,6 +26,8 @@ class UnitSerializer(serializers.ModelSerializer):
             "name_display",
             "listing_type",
             "listing_type_display",
+            "rent_type",
+            "rent_type_display",
             "finishing",
             "finishing_display",
             "floor",
@@ -48,3 +51,8 @@ class UnitSerializer(serializers.ModelSerializer):
         url = first.image.url
         request = self.context.get("request")
         return request.build_absolute_uri(url) if request else url
+
+
+class UnitDetailSerializer(UnitSerializer):
+    class Meta(UnitSerializer.Meta):
+        fields = UnitSerializer.Meta.fields + ("description",)

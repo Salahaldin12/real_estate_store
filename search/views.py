@@ -1,3 +1,5 @@
+from django.db.models import F, Window
+from django.db.models.functions import RowNumber
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import OrderingFilter
 from rest_framework.generics import ListAPIView
@@ -9,13 +11,23 @@ from .filters import UnitSearchFilter
 
 
 class UnitSearchView(ListAPIView):
-    queryset = Unit.objects.prefetch_related("images")
     serializer_class = UnitSerializer
 
-    # الفلترة (النوع، الكود، المكان، السعر، المساحة) + الترتيب
+    # الفلترة (النوع، نوع الإيجار، الكود، المكان، السعر، المساحة) + الترتيب
     filter_backends = [DjangoFilterBackend, OrderingFilter]
     filterset_class = UnitSearchFilter
 
-    # الترتيب: ?ordering=price أو ?ordering=-price أو ?ordering=rooms
-    ordering_fields = ["price", "area", "rooms", "created_at"]
+    # الترتيب: ?ordering=price أو ?ordering=-price أو ?ordering=rooms أو ?ordering=serial_number
+    ordering_fields = ["price", "area", "rooms", "created_at", "serial_number"]
     ordering = ["-created_at"]
+
+    def get_queryset(self):
+        return (
+            Unit.objects.prefetch_related("images")
+            .annotate(
+                serial_number=Window(
+                    expression=RowNumber(),
+                    order_by=[F("created_at").asc(), F("id").asc()],
+                )
+            )
+        )

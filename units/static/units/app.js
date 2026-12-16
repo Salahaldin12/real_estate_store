@@ -12,11 +12,16 @@
     var statusEl = document.getElementById("status");
     var moreBtn = document.getElementById("more-btn");
 
+    var rentTypeFieldEl = document.getElementById("rent-type-field");
+    var rentTypeSelectEl = document.getElementById("rent-type");
+
     var modeTabsEl = document.getElementById("mode-tabs");
     var modeTabBtns = modeTabsEl
         ? Array.prototype.slice.call(modeTabsEl.querySelectorAll(".mode-tab"))
         : [];
     var selectedListingType = ""; // "" = الكل، "sale" = بيع، "rent" = إيجار
+
+    var customSelectControllers = {};
 
     var nf = new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 0 });
     var nextUrl = null;
@@ -45,8 +50,161 @@
         return unit.finishing_display || unit.finishing || "";
     }
 
+    function unitRentTypeLabel(unit) {
+        if (unit.listing_type !== "rent") return "";
+        return unit.rent_type_display || unit.rent_type || "";
+    }
+
     function unitSerial(unit) {
         return unit.serial_number != null ? unit.serial_number : unit.id;
+    }
+
+    /* ---------- قوائم منسدلة مخصّصة (Custom Select UI) ---------- */
+    function syncAllCustomSelects() {
+        Object.keys(customSelectControllers).forEach(function (id) {
+            if (customSelectControllers[id] && typeof customSelectControllers[id].sync === "function") {
+                customSelectControllers[id].sync();
+            }
+        });
+    }
+
+    function closeAllCustomSelects(exceptWrap) {
+        document.querySelectorAll(".cs-wrap.is-open").forEach(function (w) {
+            if (w !== exceptWrap) {
+                w.classList.remove("is-open");
+                var t = w.querySelector(".cs-trigger");
+                if (t) t.setAttribute("aria-expanded", "false");
+            }
+        });
+    }
+
+    function initCustomSelects() {
+        var fields = Array.prototype.slice.call(document.querySelectorAll(".custom-select-field"));
+
+        fields.forEach(function (field) {
+            var selectId = field.getAttribute("data-select-id");
+            var selectEl = selectId ? document.getElementById(selectId) : field.querySelector("select");
+            if (!selectEl) return;
+
+            var oldWrap = field.querySelector(".cs-wrap");
+            if (oldWrap) oldWrap.remove();
+
+            var wrap = document.createElement("div");
+            wrap.className = "cs-wrap";
+
+            var trigger = document.createElement("button");
+            trigger.type = "button";
+            trigger.className = "cs-trigger";
+            trigger.setAttribute("aria-haspopup", "listbox");
+            trigger.setAttribute("aria-expanded", "false");
+
+            var labelSpan = document.createElement("span");
+            labelSpan.className = "cs-label";
+
+            var chevronSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            chevronSvg.setAttribute("class", "cs-chevron");
+            chevronSvg.setAttribute("viewBox", "0 0 24 24");
+            chevronSvg.setAttribute("fill", "none");
+            chevronSvg.setAttribute("stroke", "currentColor");
+            chevronSvg.setAttribute("stroke-width", "2.2");
+            chevronSvg.setAttribute("stroke-linecap", "round");
+            chevronSvg.setAttribute("stroke-linejoin", "round");
+            chevronSvg.innerHTML = '<polyline points="6 9 12 15 18 9"></polyline>';
+
+            trigger.appendChild(labelSpan);
+            trigger.appendChild(chevronSvg);
+
+            var menu = document.createElement("div");
+            menu.className = "cs-menu";
+            menu.setAttribute("role", "listbox");
+
+            var optionButtons = [];
+            Array.prototype.slice.call(selectEl.options).forEach(function (opt) {
+                var optBtn = document.createElement("button");
+                optBtn.type = "button";
+                optBtn.className = "cs-option";
+                optBtn.setAttribute("role", "option");
+                optBtn.setAttribute("data-value", opt.value);
+                optBtn.textContent = opt.textContent;
+
+                optBtn.addEventListener("click", function () {
+                    selectEl.value = opt.value;
+                    syncController();
+                    closeAllCustomSelects();
+                    selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+                });
+
+                menu.appendChild(optBtn);
+                optionButtons.push(optBtn);
+            });
+
+            function syncController() {
+                var currentVal = selectEl.value;
+                var matchedOpt = Array.prototype.slice.call(selectEl.options).find(function (o) {
+                    return o.value === currentVal;
+                }) || selectEl.options[0];
+
+                labelSpan.textContent = matchedOpt ? matchedOpt.textContent : "";
+                wrap.classList.toggle("has-value", Boolean(currentVal));
+
+                optionButtons.forEach(function (btn) {
+                    var selected = btn.getAttribute("data-value") === currentVal;
+                    btn.classList.toggle("is-selected", selected);
+                    btn.setAttribute("aria-selected", selected ? "true" : "false");
+                });
+            }
+
+            function openMenu() {
+                closeAllCustomSelects(wrap);
+                wrap.classList.add("is-open");
+                trigger.setAttribute("aria-expanded", "true");
+            }
+
+            function closeMenu() {
+                wrap.classList.remove("is-open");
+                trigger.setAttribute("aria-expanded", "false");
+            }
+
+            trigger.addEventListener("click", function (e) {
+                e.stopPropagation();
+                if (wrap.classList.contains("is-open")) closeMenu();
+                else openMenu();
+            });
+
+            selectEl.addEventListener("change", syncController);
+
+            wrap.appendChild(trigger);
+            wrap.appendChild(menu);
+            field.appendChild(wrap);
+
+            customSelectControllers[selectEl.id] = {
+                sync: syncController,
+                close: closeMenu
+            };
+
+            syncController();
+        });
+
+        document.addEventListener("click", function () {
+            closeAllCustomSelects();
+        });
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") closeAllCustomSelects();
+        });
+    }
+
+    function syncRentTypeFilterUI() {
+        if (!rentTypeFieldEl || !rentTypeSelectEl) return;
+        var shouldShow = selectedListingType === "rent" || Boolean(rentTypeSelectEl.value);
+        rentTypeFieldEl.hidden = !shouldShow;
+        rentTypeFieldEl.style.display = shouldShow ? "" : "none";
+        if (selectedListingType === "sale") {
+            rentTypeSelectEl.value = "";
+            rentTypeFieldEl.hidden = true;
+            rentTypeFieldEl.style.display = "none";
+        }
+        syncAllCustomSelects();
     }
 
     function syncListingTabsUI() {
@@ -56,10 +214,14 @@
             var isActive = btn.getAttribute("data-type") === selectedListingType;
             btn.setAttribute("aria-pressed", isActive ? "true" : "false");
         });
+        syncRentTypeFilterUI();
     }
 
     function setListingType(nextType) {
         selectedListingType = (selectedListingType === nextType) ? "" : nextType;
+        if (selectedListingType !== "rent" && rentTypeSelectEl) {
+            rentTypeSelectEl.value = "";
+        }
         syncListingTabsUI();
         search();
     }
@@ -71,6 +233,25 @@
                 setListingType(type);
             }
         });
+    });
+
+    if (rentTypeSelectEl) {
+        rentTypeSelectEl.addEventListener("change", function () {
+            if (rentTypeSelectEl.value && selectedListingType !== "rent") {
+                selectedListingType = "rent";
+                syncListingTabsUI();
+            }
+            search();
+        });
+    }
+
+    ["unit-type", "unit-finishing"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) {
+            el.addEventListener("change", function () {
+                search();
+            });
+        }
     });
 
     function buildUrl() {
@@ -151,8 +332,11 @@
     function whatsappLink(unit) {
         var pageUrl = window.location.origin + "/unit/" + unit.id + "/";
         var codeLine = unit.code ? "كود الوحدة: " + unit.code + "\n" : "";
+        var rentTypeText = unitRentTypeLabel(unit);
+        var rentLine = rentTypeText ? "نوع الإيجار: " + rentTypeText + "\n" : "";
         var text = "مرحبًا، أرغب في الاستفسار عن هذه الوحدة:\n" +
             unitTypeLabel(unit) + "\n" +
+            rentLine +
             codeLine +
             "رقم الوحدة: #" + unitSerial(unit) + "\n" +
             "رابط الوحدة: " + pageUrl;
@@ -192,6 +376,7 @@
         var isRent = unit.listing_type === "rent";
         var typeName = unitTypeLabel(unit);
         var finishingName = unitFinishingLabel(unit);
+        var rentTypeName = unitRentTypeLabel(unit);
         var serial = unitSerial(unit);
         var place = [unit.district, unit.city].filter(Boolean).join("، ");
         var roomsText = roomsLabel(unit.rooms);
@@ -208,10 +393,14 @@
                     '<span class="badge ' + (isRent ? "badge-rent" : "badge-sale") + '">' +
                         esc(unit.listing_type_display || (isRent ? "للإيجار" : "للبيع")) +
                     '</span>' +
+                    (rentTypeName
+                        ? '<span class="badge badge-rent-type">' + esc(rentTypeName) + '</span>'
+                        : '') +
                 '</div>' +
                 '<div class="card-body">' +
                     '<div class="card-meta">' +
                         '<span class="card-type">#' + esc(serial) + '</span>' +
+                        (rentTypeName ? '<span class="card-rent-type">' + esc(rentTypeName) + '</span>' : '') +
                         (unit.code ? '<span class="card-code">كود: ' + esc(unit.code) + '</span>' : '') +
                     '</div>' +
                     '<h3><a class="card-link" href="/unit/' + unit.id + '/">' + esc(typeName) + '</a></h3>' +
@@ -356,7 +545,9 @@
     function resetSearch() {
         if (form) form.reset();
         selectedListingType = "";
+        if (rentTypeSelectEl) rentTypeSelectEl.value = "";
         syncListingTabsUI();
+        syncAllCustomSelects();
         if (orderingEl) orderingEl.value = "-created_at";
         load(buildUrl(), false);
     }
@@ -375,6 +566,7 @@
             if (!rawUnit || !window.Units || typeof window.Units.shareUnitToWhatsApp !== "function") return;
 
             var typeName = unitTypeLabel(rawUnit);
+            var rentTypeName = unitRentTypeLabel(rawUnit);
             var place = [rawUnit.district, rawUnit.city].filter(Boolean).join("، ");
             var absImage = rawUnit.main_image
                 ? new URL(rawUnit.main_image, window.location.origin).href
@@ -385,11 +577,13 @@
                 name: typeName,
                 title: typeName,
                 code: rawUnit.code,
-                category: typeName,
-                category_label: rawUnit.listing_type_display,
+                category: rentTypeName || typeName,
+                category_label: rentTypeName
+                    ? (rawUnit.listing_type_display + " - " + rentTypeName)
+                    : rawUnit.listing_type_display,
                 price: rawUnit.price != null
-    ? window.Units.formatPrice(rawUnit) + (rawUnit.listing_type === "rent" ? " / شهريًا" : "")
-    : "",
+                    ? window.Units.formatPrice(rawUnit) + (rawUnit.listing_type === "rent" ? " / شهريًا" : "")
+                    : "",
                 rooms: rawUnit.rooms,
                 bathrooms: rawUnit.bathrooms,
                 area: rawUnit.area ? num(rawUnit.area) + " م²" : "",
@@ -418,6 +612,7 @@
         });
     }
 
+    initCustomSelects();
     syncListingTabsUI();
     search();
 })();

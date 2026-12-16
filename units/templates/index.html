@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'units/style.css' %}?v=10">
+    <link rel="stylesheet" href="{% static 'units/style.css' %}?v=11">
 </head>
 <body class="page-index">
     <a class="skip-link" href="#results">انتقل إلى النتائج</a>
@@ -47,32 +47,42 @@
                     <label for="unit-code">كود الوحدة</label>
                     <input type="text" id="unit-code" name="code" placeholder="مثال: U-104" autocomplete="off">
                 </div>
+<!-- فلتر نوع الوحدة مطابق لـ UnitType choices -->
+<div class="field custom-select-field" data-select-id="unit-type">
+    <label for="unit-type">نوع الوحدة</label>
+    <select id="unit-type" name="name" class="native-select-hidden" tabindex="-1" aria-hidden="true">
+        <option value="">الكل</option>
+        <option value="apartment">شقة (Apartment)</option>
+        <option value="studio">استوديو (Studio)</option>
+        <option value="duplex">دوبلكس (Duplex)</option>
+        <option value="town_house">تاون هاوس (Town House)</option>
+        <option value="twin_house">توين هاوس (Twin House)</option>
+        <option value="standalone">فيلا مستقلة (Standalone)</option>
+    </select>
+</div>
 
-                <!-- فلتر نوع الوحدة مطابق لـ UnitType choices -->
-                <div class="field">
-                    <label for="unit-type">نوع الوحدة</label>
-                    <select id="unit-type" name="name">
-                        <option value="">الكل</option>
-                        <option value="apartment">Apartment</option>
-                        <option value="studio">Studio</option>
-                        <option value="duplex">Duplex</option>
-                        <option value="town_house">Town House</option>
-                        <option value="twin_house">Twin House</option>
-                        <option value="standalone">Standalone</option>
-                    </select>
-                </div>
+<!-- فلتر نوع الإيجار مطابق لـ RentType choices -->
+<div class="field custom-select-field" id="rent-type-field" data-select-id="rent-type" hidden>
+    <label for="rent-type">نوع الإيجار</label>
+    <select id="rent-type" name="rent_type" class="native-select-hidden" tabindex="-1" aria-hidden="true">
+        <option value="">الكل</option>
+        <option value="administrative">إيجار إداري</option>
+        <option value="commercial">إيجار تجاري</option>
+        <option value="residential">إيجار سكني</option>
+    </select>
+</div>
 
-                <!-- فلتر التشطيب مطابق لـ FinishingType choices -->
-                <div class="field">
-                    <label for="unit-finishing">التشطيب</label>
-                    <select id="unit-finishing" name="finishing">
-                        <option value="">الكل</option>
-                        <option value="core_and_shell">Core &amp; Shell</option>
-                        <option value="semi_finished">Semi Finished</option>
-                        <option value="fully_finished">Fully Finished</option>
-                        <option value="furnished">Furnished</option>
-                    </select>
-                </div>
+<!-- فلتر التشطيب مطابق لـ FinishingType choices -->
+<div class="field custom-select-field" data-select-id="unit-finishing">
+    <label for="unit-finishing">التشطيب</label>
+    <select id="unit-finishing" name="finishing" class="native-select-hidden" tabindex="-1" aria-hidden="true">
+        <option value="">الكل</option>
+        <option value="core_and_shell">على الطوب (Core &amp; Shell)</option>
+        <option value="semi_finished">نصف تشطيب (Semi Finished)</option>
+        <option value="fully_finished">تشطيب كامل (Fully Finished)</option>
+        <option value="furnished">مفروش (Furnished)</option>
+    </select>
+</div>
 
                 <div class="field field-location">
                     <label for="location">المكان</label>
@@ -125,7 +135,7 @@
         </div>
     </footer>
 
-    <script src="{% static 'units/common.js' %}?v=10"></script>
-    <script src="{% static 'units/app.js' %}?v=10"></script>
+    <script src="{% static 'units/common.js' %}?v=11"></script>
+    <script src="{% static 'units/app.js' %}?v=11"></script>
 </body>
 </html>
